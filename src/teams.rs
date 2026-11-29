@@ -3,6 +3,7 @@ use anyhow::{Result, bail};
 use chromiumoxide::Page;
 use tokio::time::sleep;
 
+use crate::bootstrap::persist_msal_key;
 use crate::website::{click_button, find_button, has_button, type_into};
 use crate::configurations::{meeting::Meeting, settings::Settings};
 use crate::snapshot;
@@ -68,6 +69,7 @@ async fn warmup(page: &Page, cfg: &Settings) -> Result<()> {
 pub async fn run(page: &Page, cfg: &Settings, meeting: &Meeting) -> Result<()> {
     let stay_minutes = meeting.stay_minutes.unwrap_or(cfg.stay_minutes);
     warmup(page, cfg).await?;
+    persist_msal_key(page).await;
 
     for attempt in 1..=3 {
         if let Err(e) = page.goto(&meeting.link).await {

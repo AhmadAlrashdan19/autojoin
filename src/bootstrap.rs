@@ -1,4 +1,4 @@
-use chromiumoxide::cdp::browser_protocol::network::{CookieParam, TimeSinceEpoch};
+use chromiumoxide::cdp::browser_protocol::network::{GetCookiesParams, CookieParam, TimeSinceEpoch};
 use chromiumoxide::{Browser, BrowserConfig, Page};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use std::path::{Path, PathBuf};
@@ -26,32 +26,50 @@ fn profile_dir(browser: &str) -> Result<PathBuf> {
     Ok(home_dir()?.join(format!(".config/autojoin/profile-{browser_name}")))
 }
 
-async fn persist_msal_key(page: &Page) {
-    let Ok(cookies) = page.get_cookies().await else {
+pub async fn persist_msal_key(page: &Page) {
+    let query = GetCookiesParams {
+        urls: Some(vec![
+            "https://teams.microsoft.com/".into(),
+            "https://teams.cloud.microsoft/".into(),
+            "https://login.microsoftonline.com/".into(),
+        ])
+    };
+    
+    let Ok(response) = page.execute(query).await else {
         return;
     };
+    
     let exp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap()
         .as_secs_f64()
         + 90.0 * 86400.0;
 
-    let params: Vec<CookieParam> = cookies
+    let params: Vec<CookieParam> = response
+        .result
+        .cookies
         .iter()
         .filter(|c| c.name == "msal.cache.encryption")
         .filter_map(|c| {
-            CookieParam::builder()
+            let mut b = CookieParam::builder()
                 .name(&c.name)
                 .value(&c.value)
                 .domain(&c.domain)
                 .path(&c.path)
                 .secure(c.secure)
                 .http_only(c.http_only)
-                .expires(TimeSinceEpoch::new(exp))
-                .build()
-                .ok()
+                .expires(TimeSinceEpoch::new(exp));
+            if let Some(s) = &c.same_site {
+                b = b.same_site(s.clone());
+            }
+            b.build().ok()
         })
         .collect();
+    
+    let total = response.result.cookies.len();
+    let matched = response.result.cookies.iter().filter(|c| c.name == "msal.cache.encryption").count();
+    eprintln!("persist_msal_key: total={total} matched={matched} built={}", params.len());
+    
     if !params.is_empty() {
         let _ = page.set_cookies(params).await;
     }
@@ -94,8 +112,11 @@ pub async fn bootstrap() -> Result<()> {
         .with_head()
         .window_size(1280, 800)
         .viewport(None)
-        .arg("--deny-permission-prompts")
-        .arg("--lang=en-US")
+        .args([
+            "--lang=en-US",
+            "--password-store=basic",
+            "--deny-permission-prompts"
+        ])
         .build()
         .map_err(|e| anyhow!(e))?;
 
