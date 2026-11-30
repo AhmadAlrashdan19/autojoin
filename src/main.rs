@@ -12,7 +12,9 @@ use crate::fs_mng::cfg_file_create;
 
 #[tokio::main]
 async fn main() {
-    let _ = cfg_file_create::create_config_file().is_ok();
+    if let Err(e) = cfg_file_create::create_config_file() {
+        eprintln!("config setup: {e:#}");
+    }
     
     if let Err(e) = bootstrap().await {
         eprintln!("FATAL: {e:#?}");

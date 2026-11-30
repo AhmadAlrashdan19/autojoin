@@ -7,7 +7,7 @@ use futures::StreamExt;
 
 use crate::configurations::config::{Config, home_dir};
 use crate::configurations::browser::resolve_browser;
-use crate::website::has_button;
+use crate::website::{IN_MEETING, has_button};
 use crate::alarm::alarm_start;
 use crate::teams::run;
 
@@ -156,7 +156,7 @@ pub async fn bootstrap() -> Result<()> {
             {
                 break; // browser closed by the user
             }
-            if !manual && has_button(&page, "Leave|Hang up", false).await {
+            if !manual && has_button(&page, IN_MEETING, false).await {
                 manual = true;
                 alarm.stop();
                 eprintln!("Manual join detected, alarm stopped. Browser stays open {stay} min.");

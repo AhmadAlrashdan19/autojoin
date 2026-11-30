@@ -1,17 +1,26 @@
-use std::{fs, path::Path};
 use anyhow::{Context, Result};
+use std::fs;
 
-const CONFIG_PATH: &str = "./config.toml";
-const EXAMPLE_PATH: &str = "./config.example.toml";
+use crate::configurations::config::Config;
+
+const EXAMPLE_FILE: &str = "config.example.toml";
 
 pub fn create_config_file() -> Result<()> {
-    if Path::new(CONFIG_PATH).exists() {
-        eprintln!(r#"The config file "config.toml" is already exist"#);
-        return Ok(());
-    }
+    let cfg = Config::path()?;
+    if cfg.exists() { return Ok(()); }
+    let example = cfg.with_file_name(EXAMPLE_FILE);
 
-    let bytes = fs::copy(EXAMPLE_PATH, CONFIG_PATH)
-        .context(r#"Cannot copy "config.example.toml" to "config.toml""#)?;
-    println!("Copied {} bytes. \"config.toml\" created successfully.", bytes);
+    let bytes = fs::copy(&example, &cfg).with_context(|| {
+        format!(
+            r#"Cannot copy "{}" to "{}""#,
+            example.display(),
+            cfg.display()
+        )
+    })?;
+    println!(
+        "Copied {} bytes. {} created successfully.",
+        bytes,
+        cfg.display()
+    );
     Ok(())
 }

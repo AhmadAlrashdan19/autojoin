@@ -3,11 +3,14 @@ use chromiumoxide::Page;
 use std::time::Duration;
 use tokio::time::sleep;
 
+pub const IN_MEETING: &str = r#"^(Leave|Hang up)\b"#;
+
 /// Wait for an ENABLED button matching the regex. Click it if `click` is true.
 pub async fn has_button(page: &Page, pattern: &str, click: bool) -> bool {
+    let serde_pat = serde_json::to_string(pattern).unwrap_or_else(|_| "\"\"".into());
     let js = format!(
         r#"(() => {{
-            const re = new RegExp("{pattern}", "i");
+            const re = new RegExp({serde_pat}, "i");
             const b = [...document.querySelectorAll('button, [role=button], a')]
                 .find(x => !x.disabled && x.getAttribute('aria-disabled') !== 'true'
                     && re.test((x.innerText || x.getAttribute('aria-label') || '').trim()));

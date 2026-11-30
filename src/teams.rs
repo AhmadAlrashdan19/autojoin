@@ -4,7 +4,7 @@ use chromiumoxide::Page;
 use tokio::time::sleep;
 
 use crate::bootstrap::persist_msal_key;
-use crate::website::{click_button, find_button, has_button, type_into};
+use crate::website::{IN_MEETING, click_button, find_button, has_button, type_into};
 use crate::configurations::{meeting::Meeting, settings::Settings};
 use crate::snapshot;
 
@@ -102,7 +102,7 @@ pub async fn run(page: &Page, cfg: &Settings, meeting: &Meeting) -> Result<()> {
 
             if has_button(page, "Join now", true).await {
                 // Join counts only if a Leave button shows up afterwards.
-                joined = find_button(page, "Leave|Hang up", 30, false).await.is_ok();
+                joined = find_button(page, IN_MEETING, 30, false).await.is_ok();
                 break;
             }
             sleep(Duration::from_millis(500)).await;

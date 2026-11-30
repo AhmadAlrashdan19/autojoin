@@ -1,12 +1,12 @@
-use anyhow::{Context, Ok, Result, anyhow, bail};
-use chrono::{Datelike, Local};
-use serde::Deserialize;
+use anyhow::{Context, Result, anyhow, bail};
 use std::{env, fs, path::PathBuf};
-use toml_edit::{DocumentMut, value};
+use chrono::{Datelike, Local};
+use toml_edit::DocumentMut;
+use serde::Deserialize;
 
 use super::browser::resolve_browser;
-use super::meeting::Meeting;
 use super::settings::Settings;
+use super::meeting::Meeting;
 
 /// A meeting is picked when "now" is within this many minutes of its start time.
 const PICK_WINDOW_MIN: i64 = 20;
@@ -31,7 +31,16 @@ pub fn set_browser_in_toml(content: &str, browser: &str) -> Result<String> {
     let table = item
         .as_table_mut()
         .ok_or_else(|| anyhow!("'configurations' must be a [configurations] table"))?;
-    table["browser"] = value(browser);
+
+    let old_decor = table
+        .get("browser")
+        .and_then(|i| i.as_value())
+        .map(|v| v.decor().clone());
+    let mut new_value = toml_edit::Value::from(browser);
+    if let Some(d) = old_decor {
+        *new_value.decor_mut() = d;
+    }
+    table["browser"] = toml_edit::Item::Value(new_value);
     Ok(doc.to_string())
 }
 
@@ -49,7 +58,7 @@ struct ConfigFile {
 }
 
 impl Config {
-    fn path() -> Result<PathBuf> {
+    pub fn path() -> Result<PathBuf> {
         if let Some(p) = env::var_os("AUTOJOIN_CONFIG") {
             return Ok(PathBuf::from(p));
         }
@@ -158,14 +167,17 @@ impl Config {
 
     pub fn set_browser_as_default(browser: &str) -> Result<()> {
         let _ = resolve_browser(browser)?;
-        let path = Self::path()?;
-        let text =
-            fs::read_to_string(&path).with_context(|| format!("Cannot read {}", path.display()))?;
-        let new_config_file_content = set_browser_in_toml(&text, browser)?;
+        let path = fs::canonicalize(Self::path()?)
+            .context("Cannot resolve config path")?; // Follows the symlink
+        let text = fs::read_to_string(&path)
+            .with_context(|| format!("Cannot read {}", path.display()))?;
+        let new_content = set_browser_in_toml(&text, browser)?;
 
+        let perms = fs::metadata(&path)?.permissions();
         let tmp_path = path.with_file_name("config-tmp.toml");
-        fs::write(&tmp_path, &new_config_file_content)
+        fs::write(&tmp_path, &new_content)
             .with_context(|| format!("Cannot write in the tmp file {}", tmp_path.display()))?;
+        fs::set_permissions(&tmp_path, perms)?; // Keeps the permissions
         fs::rename(&tmp_path, &path)
             .with_context(|| format!("Cannot rename the tmp file {}", tmp_path.display()))?;
 
@@ -200,7 +212,7 @@ mod tests {
             [configurations]
             home_url = "https://team.net"
             email = "user@comp.met"
-            browser = "helium"
+            browser = "helium"   # brave | chrome | chromium | edge | vivaldi | /full/path
             stay_minutes = 60
 "#
         );
