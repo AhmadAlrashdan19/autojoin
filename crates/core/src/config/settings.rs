@@ -1,8 +1,10 @@
-use super::config::{default_stay, default_browser};
 use serde::Deserialize;
 
+pub fn default_stay() -> u64 { 90 }
+pub fn default_browser() -> String { "brave".into() }
+
 /// Shared settings: `[configurations]` table.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Settings {
     pub home_url: String,

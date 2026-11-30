@@ -1,0 +1,13 @@
+[package]
+name = "autojoin-cli"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+autojoin-core = { path = "../core" }
+anyhow.workspace = true
+tokio.workspace = true
+
+[[bin]]
+name = "autojoin"
+path = "src/main.rs"

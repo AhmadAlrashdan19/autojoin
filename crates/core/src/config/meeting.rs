@@ -3,7 +3,7 @@ use chrono::{NaiveTime, Weekday};
 use serde::Deserialize;
 
 /// One `[[meetings]]` entry.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Meeting {
     pub name: String,

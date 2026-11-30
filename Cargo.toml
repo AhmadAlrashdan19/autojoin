@@ -1,16 +1,16 @@
-[package]
-name = "autojoin"
-version = "0.3.1"
-edition = "2024"
+[workspace]
+members = ["crates/core", "crates/cli"]
+resolver = "2"
 
-[dependencies]
+[workspace.dependencies]
 chromiumoxide = { version = "0.7", default-features = false, features = ["tokio-runtime"] }
 tokio = { version = "1", features = ["full"] }
 futures = "0.3"
 anyhow = "1"
 toml = "1.2.1"
-serde = "1.0.229"
+serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
 chrono = "0.4.45"
 which = "8.0.6"
 toml_edit = "0.25.20"
+directories = "6.0.0"
