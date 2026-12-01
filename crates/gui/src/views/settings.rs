@@ -46,7 +46,7 @@ pub fn show(ui: &mut egui::Ui, state: &mut State) -> bool {
                 state.msg = Some((true, "Saved".into()));
                 saved = true;
             }
-            Err(e) => state.msg = Some((false, format!("{e:3}"))),
+            Err(e) => state.msg = Some((false, format!("{e:#}"))),
         }
     }
 
