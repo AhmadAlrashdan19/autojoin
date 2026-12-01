@@ -1,5 +1,6 @@
 use autojoin_core::config::Config;
 use autojoin_core::event::Event;
+use egui::Color32;
 
 use crate::views::{Tab, meetings, settings, status};
 use crate::worker::{self, Command, Worker};
@@ -75,9 +76,12 @@ impl eframe::App for App {
 
         egui::TopBottomPanel::top("tabs").show(ctx, |ui| {
             ui.horizontal(|ui| {
-                ui.selectable_value(&mut self.tab, Tab::Status, "Status");
-                ui.selectable_value(&mut self.tab, Tab::Meetings, "Meetings");
-                ui.selectable_value(&mut self.tab, Tab::Settings, "Settings");
+                ui.selectable_value(&mut self.tab, Tab::Status,
+                    egui::RichText::new("Status").color(Color32::WHITE));
+                ui.selectable_value(&mut self.tab, Tab::Meetings,
+                    egui::RichText::new("Meetings").color(Color32::WHITE));
+                ui.selectable_value(&mut self.tab, Tab::Settings,
+                    egui::RichText::new("Settings").color(Color32::WHITE));
 
                 ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                     if self.running && ui.button("Stop").clicked() {

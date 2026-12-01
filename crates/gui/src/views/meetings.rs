@@ -92,23 +92,30 @@ pub fn show(
     let mut action = Action::None;
     
     for m in cfg.meetings() {
-        ui.horizontal(|ui| {
-            ui.strong(&m.name);
-            ui.label(format!("{} {}", m.days.join(","), m.time));
-            if ui.add_enabled(!running, egui::Button::new("Run")).clicked() {
-                action = Action::Run(m.name.clone());
-            }
-            if ui.button("Edit").clicked() {
-                state.form = Some(Form::from_meeting(m));
-                state.error = None;
-            }
-            if ui.button("Delete").clicked() {
-                match Config::remove_meeting(&m.name) {
-                    Ok(()) => action = Action::Reload,
-                    Err(e) => state.error = Some(format!("{e:#}")),
-                }
-            }
-        });
+        egui::Frame::group(ui.style())
+            .corner_radius(8.0)
+            .inner_margin(10)
+            .show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.horizontal(|ui| {
+                    ui.strong(&m.name.to_uppercase());
+                    ui.label(format!("{} {}", m.days.join(","), m.time));
+                    if ui.add_enabled(!running, egui::Button::new("Run")).clicked() {
+                        action = Action::Run(m.name.clone());
+                    }
+                    if ui.button("Edit").clicked() {
+                        state.form = Some(Form::from_meeting(m));
+                        state.error = None;
+                    }
+                    if ui.button("Delete").clicked() {
+                        match Config::remove_meeting(&m.name) {
+                            Ok(()) => action = Action::Reload,
+                            Err(e) => state.error = Some(format!("{e:#}")),
+                        }
+                    }
+                });
+            });
+        ui.add_space(6.0);
     }
 
     if ui.button("Add meeting").clicked() {
