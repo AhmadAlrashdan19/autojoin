@@ -69,11 +69,12 @@ async fn warmup(page: &Page, cfg: &Settings, rep: &Reporter) -> Result<()> {
 
 pub async fn run(page: &Page, cfg: &Settings, meeting: &Meeting, rep: &Reporter) -> Result<()> {
     let stay_minutes = meeting.stay_minutes.unwrap_or(cfg.stay_minutes);
+    let link = meeting.link.replace("://teams.microsoft.com", "://teams.cloud.microsoft");
     warmup(page, cfg, rep).await?;
     persist_msal_key(page, rep).await;
 
     for attempt in 1..=3 {
-        if let Err(e) = page.goto(&meeting.link).await {
+        if let Err(e) = page.goto(&link).await {
             rep.log(format!("Error: Cannot go to the link. {e:#?}"));
             sleep(Duration::from_secs(5u64 << (attempt - 1))).await;
             continue;
@@ -84,6 +85,8 @@ pub async fn run(page: &Page, cfg: &Settings, meeting: &Meeting, rep: &Reporter)
         // Popups appear late: keep clearing them until "Join now" is enabled.
         let mut sign_in_tried = false;
         let mut joined = false;
+        let mut sign_in_clicks = 0u8;
+        let email_re = cfg.email.replace(".", r#"\."#);
         for _ in 0..120 {
             // Already in the meeting (e.g. joined by hand)? Stop clicking.
             if has_button(page, "Leave|Hang up", false).await {
@@ -91,12 +94,26 @@ pub async fn run(page: &Page, cfg: &Settings, meeting: &Meeting, rep: &Reporter)
                 break;
             }
 
-            if !sign_in_tried && is_guest_page(page).await {
+            if is_guest_page(page).await && !sign_in_tried {
                 sign_in_tried = true;
                 if let Err(e) = sign_in(page, &cfg.email, rep).await {
                     rep.log(format!("sign-in failed: {e:#}"));
                 }
+            } else if sign_in_clicks < 2 && has_button(page, "^Sign in$", true).await {
+                sign_in_clicks += 1;
+                rep.log(format!("clicked Sign in"));
+                sleep(Duration::from_secs(8)).await;
+                let _ = has_button(page, "^Retry$", true).await;
+                let _ = wait_ready(page, 40).await;
+                if let Err(e) = page.goto(&meeting.link).await {
+                    rep.log(format!("re-goto failed: {e:#}"));
+                }
+                snapshot::snapshot(page, "after re-goto", rep).await;
+                continue;
             }
+            
+                let _ = has_button(page, &email_re, true).await;   // اختيار الحساب
+                let _ = has_button(page, "^Yes$", true).await;     // Stay signed in?
 
             let _ = has_button(page, "Continue on this browser|Use the web app instead", true).await;
             let _ = has_button(page, "Continue without audio or video", true).await;

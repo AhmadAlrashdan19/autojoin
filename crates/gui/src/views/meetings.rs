@@ -67,10 +67,8 @@ impl Form {
         Config::upsert_meeting(&m)?;
         
         // Name changed: Delete the old name after the save success
-        if let Some(old) = &self.original {
-            if !old.eq_ignore_ascii_case(&m.name) {
-                Config::remove_meeting(old)?;
-            }
+        if let Some(old) = &self.original && !old.eq_ignore_ascii_case(&m.name) {
+            Config::remove_meeting(old)?;
         }
 
         Ok(())
@@ -98,7 +96,7 @@ pub fn show(
             .show(ui, |ui| {
                 ui.set_width(ui.available_width());
                 ui.horizontal(|ui| {
-                    ui.strong(&m.name.to_uppercase());
+                    ui.strong(m.name.to_uppercase());
                     ui.label(format!("{} {}", m.days.join(","), m.time));
                     if ui.add_enabled(!running, egui::Button::new("Run")).clicked() {
                         action = Action::Run(m.name.clone());

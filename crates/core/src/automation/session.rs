@@ -20,11 +20,7 @@ async fn launch(browser_name: &str) -> Result<Browser> {
         .with_head()
         .window_size(1280, 800)
         .viewport(None)
-        .args([
-            "--lang=en-US",
-            "--password-store=basic",
-            "--deny-permission-prompts",
-        ])
+        .args(["--lang=en-US", "--password-store=basic"])
         .build()
         .map_err(|e| anyhow!(e))?;
 
