@@ -72,9 +72,13 @@ impl eframe::App for App {
             self.apply(ev);
         }
 
+        let frame = egui::Frame::new()
+            .fill(ctx.style().visuals.panel_fill)
+            .inner_margin(egui::Margin::symmetric(10, 10));
+
         let mut to_send: Option<Command> = None;
 
-        egui::TopBottomPanel::top("tabs").show(ctx, |ui| {
+        egui::TopBottomPanel::top("tabs").frame(frame).show(ctx, |ui| {
             ui.horizontal(|ui| {
                 ui.selectable_value(&mut self.tab, Tab::Status,
                     egui::RichText::new("Status").color(Color32::WHITE));
@@ -100,7 +104,7 @@ impl eframe::App for App {
         let mut reload = false;
         let mut go_status = false;
         
-        egui::CentralPanel::default().show(ctx, |ui| match self.tab {
+        egui::CentralPanel::default().frame(frame).show(ctx, |ui| match self.tab {
             Tab::Status => status::show(ui, &self.status, &self.log),
             Tab::Settings => reload = settings::show(ui, &mut self.settings),
             Tab::Meetings => match &self.config {

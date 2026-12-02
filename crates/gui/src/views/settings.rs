@@ -1,4 +1,5 @@
 use autojoin_core::config::{Config, settings::Settings};
+use egui::{Margin, TextEdit};
 
 #[derive(Default)]
 pub struct State {
@@ -18,6 +19,14 @@ impl State {
     }
 }
 
+fn field(ui: &mut egui::Ui, text: &mut String) {
+    ui.add(
+        TextEdit::singleline(text)
+            .margin(Margin::symmetric(10, 8))
+            .desired_width(280.0),
+    );
+}
+
 pub fn show(ui: &mut egui::Ui, state: &mut State) -> bool {
     egui::Frame::group(ui.style())
         .corner_radius(8.0)
@@ -25,13 +34,13 @@ pub fn show(ui: &mut egui::Ui, state: &mut State) -> bool {
         .show(ui, |ui| {
             egui::Grid::new("Settings").num_columns(2).show(ui, |ui| {
                 ui.label("Home URL");
-                ui.text_edit_singleline(&mut state.home_url);
+                field(ui, &mut state.home_url);
                 ui.end_row();
                 ui.label("Email");
-                ui.text_edit_singleline(&mut state.email);
+                field(ui, &mut state.email);
                 ui.end_row();
                 ui.label("Browser");
-                ui.text_edit_singleline(&mut state.browser);
+                field(ui, &mut state.browser);
                 ui.end_row();
                 ui.label("Default stay (min)");
                 ui.add(egui::DragValue::new(&mut state.stay).range(1..=600));
