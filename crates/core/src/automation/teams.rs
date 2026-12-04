@@ -101,7 +101,7 @@ pub async fn run(page: &Page, cfg: &Settings, meeting: &Meeting, rep: &Reporter)
                 }
             } else if sign_in_clicks < 2 && has_button(page, "^Sign in$", true).await {
                 sign_in_clicks += 1;
-                rep.log(format!("clicked Sign in"));
+                rep.log("clicked Sign in".to_string());
                 sleep(Duration::from_secs(8)).await;
                 let _ = has_button(page, "^Retry$", true).await;
                 let _ = wait_ready(page, 40).await;

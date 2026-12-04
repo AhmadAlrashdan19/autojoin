@@ -1,5 +1,5 @@
 use autojoin_core::config::{Config, settings::Settings};
-use egui::{Margin, TextEdit};
+use crate::style::field;
 
 #[derive(Default)]
 pub struct State {
@@ -17,14 +17,6 @@ impl State {
         self.browser = stg.browser.clone();
         self.stay = stg.stay_minutes;
     }
-}
-
-fn field(ui: &mut egui::Ui, text: &mut String) {
-    ui.add(
-        TextEdit::singleline(text)
-            .margin(Margin::symmetric(10, 8))
-            .desired_width(280.0),
-    );
 }
 
 pub fn show(ui: &mut egui::Ui, state: &mut State) -> bool {

@@ -1,4 +1,4 @@
-use egui::{Color32, CornerRadius, FontId, Stroke, TextStyle, vec2};
+use egui::{Color32, CornerRadius, FontId, Stroke, TextStyle, TextEdit, Margin, vec2};
 
 const BG: Color32 = Color32::from_rgb(20, 22, 28);
 const PANEL: Color32 = Color32::from_rgb(28, 31, 39);
@@ -6,6 +6,14 @@ const WIDGET: Color32 = Color32::from_rgb(44, 48, 60);
 const HOVER: Color32 = Color32::from_rgb(64, 70, 92);
 const ACTIVE: Color32 = Color32::from_rgb(84, 94, 130);
 const ACCENT: Color32 = Color32::from_rgb(90, 140, 240);
+
+pub fn field(ui: &mut egui::Ui, text: &mut String) {
+    ui.add(
+        TextEdit::singleline(text)
+            .margin(Margin::symmetric(10, 8))
+            .desired_width(280.0),
+    );
+}
 
 pub fn apply_style(ctx: &egui::Context) {
     ctx.style_mut(|style| {

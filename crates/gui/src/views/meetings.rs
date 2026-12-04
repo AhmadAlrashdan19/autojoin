@@ -1,6 +1,8 @@
 use anyhow::{Result, bail};
 use autojoin_core::config::{Config, meeting::Meeting};
 
+use crate::style::field;
+
 const DAYS: [&str; 7] = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 pub enum Action {
@@ -126,16 +128,16 @@ pub fn show(
         ui.separator();
         egui::Grid::new("meeting_form").num_columns(2).show(ui, |ui| {
             ui.label("Name");
-            ui.text_edit_singleline(&mut form.name);
+            field(ui, &mut form.name);
             ui.end_row();
             ui.label("Link");
-            ui.text_edit_singleline(&mut form.link);
+            field(ui, &mut form.link);
             ui.end_row();
             ui.label("Time (HH:MM)");
-            ui.text_edit_singleline(&mut form.time);
+            field(ui, &mut form.time);
             ui.end_row();
             ui.label("Stay (min, optional)");
-            ui.text_edit_singleline(&mut form.stay);
+            field(ui, &mut form.stay);
             ui.end_row();
             ui.label("Days");
             ui.horizontal(|ui| {
