@@ -1,5 +1,7 @@
 # autojoin
 
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
+
 Automatically join your recurring Microsoft Teams meetings in a real browser, stay for as long as you configure, then leave. If the join fails, a loud alarm tells you to join manually.
 
 Written in Rust. Drives Chromium-based browsers through the Chrome DevTools Protocol ([chromiumoxide](https://github.com/mattsse/chromiumoxide)).
@@ -30,7 +32,7 @@ I have an online class every Monday and Wednesday. Joining on time, every time, 
 ## Install
 
 ```bash
-git clone https://github.com/<your-username>/autojoin.git
+git clone https://github.com/AhmadAlrashdan19/autojoin.git
 cd autojoin
 cargo build --release -p autojoin-cli
 cp target/release/autojoin ~/.local/bin/
@@ -54,11 +56,11 @@ browser = "brave"              # brave | helium | chrome | chromium | edge | viv
 stay_minutes = 90              # default stay (optional)
 
 [[meetings]]
-name = "math"                  # unique, case-insensitive
-link = "https://teams.cloud.microsoft/..."
-days = ["Mon", "Wed"]
-time = "17:30"                 # HH:MM, 24h, local time
-# stay_minutes = 90            # optional per-meeting override
+name = "math"                                    # unique, case-insensitive
+link = "https://teams.cloud.microsoft/..."       # put the link of the Teams room itself, you can find it usually in Teams calendar
+days = ["Mon", "Wed"]                            # Mon Tue Wed Thu Fri Sat Sun
+time = "17:20"                                   # HH:MM, 24h, local time
+# stay_minutes = 90                              # optional per-meeting override
 ```
 
 ## Usage
@@ -78,7 +80,7 @@ autojoin --browser chrome         # override the browser for this run
 autojoin --set-as-default --browser chrome   # save the browser in config.toml
 ```
 
-## Run automatically with systemd
+## Run automatically with systemd (For Linux)
 
 Create `~/.config/systemd/user/autojoin.service`:
 
@@ -98,7 +100,7 @@ Create `~/.config/systemd/user/autojoin.timer`:
 Description=Run autojoin before class
 
 [Timer]
-OnCalendar=Mon,Wed 17:30
+OnCalendar=Mon,Wed 17:20
 Persistent=false
 
 [Install]
@@ -133,10 +135,11 @@ crates/gui    experimental egui interface
 
 ## Known limitations
 
-- Depends on Teams web UI text, so a Teams update can break button matching.
-- Alarm is implemented for Linux only.
-- The GUI is experimental.
+- This tool currently is supporting Linux only, supporting other operating system is coming soon.
+- The tool depends on Teams web UI text, so a Teams update can break button matching.
+- The GUI is experimental, so using CLI edition is the recommended choice.
+- The alarm and notification are implemented for Linux only.
 
 ## License
 
-<!-- Choose one, e.g. MIT, and add a LICENSE file -->
+This project is licensed under the [MIT License](LICENSE).
